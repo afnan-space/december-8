@@ -57,8 +57,7 @@
     if (item.center) {
       return `
         <a class="nav-btn nav-btn-center${activeClass}" href="${item.path}" data-tab="${item.tab}" data-path="${item.path}" aria-label="${item.label}"${ariaCurrent}>
-          <span class="nav-tile nav-tile-center-base" aria-hidden="true"></span>
-          <span class="nav-coin">${item.icon}</span>
+          <span class="nav-lottie-wheel" id="navLottieWheel" aria-hidden="true"></span>
           <span class="nav-active-bar" aria-hidden="true"></span>
         </a>`;
     }
@@ -95,5 +94,28 @@
   const mount = document.getElementById('sharedShell');
   if (mount) {
     mount.outerHTML = shellHtml;
+  }
+
+  function initNavLottie() {
+    const container = document.getElementById('navLottieWheel');
+    if (!container || !window.lottie || container.dataset.lottieInit) return;
+    container.dataset.lottieInit = '1';
+    window.lottie.loadAnimation({
+      container,
+      renderer: 'svg',
+      loop: true,
+      autoplay: true,
+      path: '/animations/agent-spin.json?v=1'
+    });
+  }
+
+  if (window.lottie) {
+    initNavLottie();
+  } else {
+    const script = document.createElement('script');
+    script.src = '/vendor/lottie.min.js?v=1';
+    script.async = true;
+    script.onload = initNavLottie;
+    document.head.appendChild(script);
   }
 })();
