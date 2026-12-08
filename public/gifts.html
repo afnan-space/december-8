@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffe000" />
+  <title>TRADORA — Gifts</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23fde000'/%3E%3Cpath d='M28 12L8 32l20 20v-10L18 32l10-10zm8 0l20 20-20 20V42l10-10-10-10z' fill='%231c1917'/%3E%3C/svg%3E" />
+  <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css?v=16" />
+</head>
+<body>
+  <main class="viewport">
+    <div class="app-canvas" id="appCanvas">
+      <div class="pages-viewport" id="pagesViewport">
+        <section class="page-panel subpage active" id="page-gifts" data-page="gifts">
+          <div class="lego-header-card">
+            <div class="lego-header-left">
+              <div class="mini-emblem" aria-hidden="true">
+                <svg viewBox="0 0 100 72" fill="#1c1917"><path d="M44 8L12 36L44 64L44 50L28 36L44 22Z"/><path d="M46 26L35 36L46 46Z"/><path d="M56 8L88 36L56 64L56 50L72 36L56 22Z"/><path d="M54 26L65 36L54 46Z"/></svg>
+              </div>
+              <div>
+                <h1 class="subpage-title">Gifts &amp; Bonuses</h1>
+                <p class="subpage-subtitle">Daily rewards &amp; deposit boosts</p>
+              </div>
+            </div>
+            <span class="online-pill"><span class="online-dot"></span>+30% Live</span>
+          </div>
+
+          <div class="lego-card">
+            <div class="gift-hero">
+              <div class="gift-icon-box" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                  <rect x="7" y="20" width="34" height="22" rx="4" fill="#16a34a"/>
+                  <rect x="5" y="13" width="38" height="9" rx="3" fill="#22c55e"/>
+                  <rect x="21" y="13" width="6" height="29" fill="#fde000"/>
+                  <path d="M24 13C24 8 16 5 14 9C12 13 20 13 24 13Z" fill="#fde000"/>
+                  <path d="M24 13C24 8 32 5 34 9C36 13 28 13 24 13Z" fill="#fde000"/>
+                </svg>
+              </div>
+              <div>
+                <div class="list-name">Daily Check-in Gift</div>
+                <div class="list-sub">Claim <strong>+5 Coins</strong> every 24 hours</div>
+              </div>
+            </div>
+            <button class="lego-btn lego-btn-green full-w" id="btnClaimDailyGift" type="button">Claim +5 Coins Today</button>
+          </div>
+
+          <div class="lego-card lego-card-green">
+            <div class="card-top-row">
+              <div>
+                <div class="card-kicker-light">Limited Deposit Offer</div>
+                <div class="card-big-light">+30% USDT</div>
+              </div>
+              <div class="badge-chip-light">Instant</div>
+            </div>
+            <p class="card-desc-light">Top up any USDT amount and immediately receive <strong>+30% extra USDT</strong> on your balance.</p>
+            <button class="lego-btn lego-btn-lime full-w js-open-topup" type="button">Top up with +30% Bonus</button>
+          </div>
+
+          <div class="lego-card">
+            <div class="section-head">Milestone Rewards</div>
+            <div class="list-stack">
+              <div class="list-row">
+                <div class="avatar-badge av-green">1</div>
+                <div class="list-meta">
+                  <div class="list-name">Invite 5 Friends</div>
+                  <div class="list-sub">Progress: 3 / 5 friends</div>
+                </div>
+                <div class="list-right green">+25 Coins</div>
+              </div>
+              <div class="list-row">
+                <div class="avatar-badge av-yellow">2</div>
+                <div class="list-meta">
+                  <div class="list-name">Reach Level 2</div>
+                  <div class="list-sub">Unlock 2x hourly profit speed</div>
+                </div>
+                <div class="list-right green">2x Rate</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="sharedShell"></div>
+      <script src="/components.js?v=1"></script>
+    </div>
+  </main>
+
+  <script defer src="/app.js?v=4"></script>
+</body>
+</html>

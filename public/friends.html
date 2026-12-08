@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffe000" />
+  <title>TRADORA — Friends</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23fde000'/%3E%3Cpath d='M28 12L8 32l20 20v-10L18 32l10-10zm8 0l20 20-20 20V42l10-10-10-10z' fill='%231c1917'/%3E%3C/svg%3E" />
+  <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css?v=18" />
+</head>
+<body>
+  <main class="viewport">
+    <div class="app-canvas" id="appCanvas">
+      <div class="pages-viewport" id="pagesViewport">
+        <section class="page-panel subpage ref-page active" id="page-friends" data-page="friends">
+
+          <!-- 1. Your Referral Link Card -->
+          <div class="ref-card ref-link-card">
+            <div class="ref-link-head">
+              <span class="ref-chain-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                  <g transform="rotate(-35 24 24)">
+                    <rect x="4" y="14" width="22" height="14" rx="7" stroke="#ffffff" stroke-width="8"/>
+                    <rect x="22" y="20" width="22" height="14" rx="7" stroke="#ffffff" stroke-width="8"/>
+                    <rect x="4" y="14" width="22" height="14" rx="7" stroke="#16c937" stroke-width="4.8"/>
+                    <rect x="22" y="20" width="22" height="14" rx="7" stroke="#08a324" stroke-width="4.8"/>
+                    <line x1="17" y1="24" x2="31" y2="24" stroke="#ffffff" stroke-width="4.6" stroke-linecap="round"/>
+                    <line x1="17" y1="24" x2="31" y2="24" stroke="#19d43d" stroke-width="2.6" stroke-linecap="round"/>
+                  </g>
+                </svg>
+              </span>
+              <span class="ref-green-pill">Your Referral Link</span>
+            </div>
+
+            <div class="ref-input-row">
+              <div class="ref-url-pill" id="refLinkText">https://t.me/tradora_bot?start=123456</div>
+              <button class="ref-copy-btn" id="btnCopyRef" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="11" height="12" rx="2" fill="rgba(255,255,255,0.22)"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span>Copy</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Share Link & Show QR Code Row -->
+          <div class="ref-action-row">
+            <button class="ref-action-btn ref-action-green" id="btnShareRef" type="button">
+              <img class="ref-btn-img" src="/icons/share-plane.png?v=1" alt="" draggable="false" />
+              <span>Share Link</span>
+            </button>
+            <button class="ref-action-btn ref-action-white" id="btnShowQr" type="button">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm10 0h2v2h-2v-2zm2-2h2v2h-2v-2zm2 2h2v2h-2v-2zm-4 4h2v2h-2v-2zm2 2h2v2h-2v-2zm2-2h2v4h-2v-4zm-6 0h2v4h-2v-4z"/>
+              </svg>
+              <span>Show QR Code</span>
+            </button>
+          </div>
+
+          <!-- 3. Refer & Earn Banner Card -->
+          <div class="ref-card ref-banner-card">
+            <img class="ref-banner-img" src="/icons/refer-banner.png?v=1" alt="Refer &amp; Earn — Invite your friends and get +10% bonus" draggable="false" />
+          </div>
+
+          <!-- 4. 3-Column Stats Cards -->
+          <div class="ref-stats-grid">
+            <div class="ref-card ref-stat-card">
+              <div class="ref-stat-icon" aria-hidden="true">
+                <img src="/icons/referrals.png?v=1" alt="" draggable="false" />
+              </div>
+              <div class="ref-stat-num" id="refTotalCount">12</div>
+              <div class="ref-stat-label">Total Referrals</div>
+            </div>
+
+            <div class="ref-card ref-stat-card">
+              <div class="ref-stat-icon" aria-hidden="true">
+                <img src="/icons/bonus-bag.png?v=1" alt="" draggable="false" />
+              </div>
+              <div class="ref-stat-num" id="refTotalBonus">1.20 USDT</div>
+              <div class="ref-stat-label">Total Bonus</div>
+            </div>
+
+            <div class="ref-card ref-stat-card">
+              <div class="ref-stat-icon" aria-hidden="true">
+                <img src="/icons/bonus-star.png?v=1" alt="" draggable="false" />
+              </div>
+              <div class="ref-stat-num" id="refBonusRate">10%</div>
+              <div class="ref-stat-label">Your Bonus Rate</div>
+            </div>
+          </div>
+
+          <!-- 5. Top Referrers Leaderboard Card -->
+          <div class="ref-card ref-leader-card">
+            <div class="ref-leader-header">
+              <div class="ref-leader-title-wrap">
+                <span class="ref-trophy-icon" aria-hidden="true">
+                  <img src="/icons/trophy.png?v=1" alt="" draggable="false" />
+                </span>
+                <h2 class="ref-leader-title">Top Referrers</h2>
+              </div>
+              <button class="ref-view-all-btn" id="btnViewAllReferrers" type="button">View All &gt;</button>
+            </div>
+
+            <div class="ref-leader-list">
+              <!-- Rank 1 -->
+              <div class="ref-leader-row">
+                <div class="ref-medal-img" aria-label="Rank 1"><img src="/icons/medal-1.png?v=1" alt="1" draggable="false" /></div>
+                <div class="ref-avatar" aria-hidden="true">
+                  <svg viewBox="0 0 48 48" fill="none">
+                    <rect width="48" height="48" rx="24" fill="#dbeafe"/>
+                    <path d="M10 48c2-9 7-13 14-13s12 4 14 13H10z" fill="#475569"/>
+                    <path d="M18 35l6 6 6-6" fill="#f8fafc"/>
+                    <circle cx="24" cy="23" r="10" fill="#fde6d0"/>
+                    <path d="M13 22c0-8 5-13 11-13 7 0 12 5 11 13-2-3-5-5-11-5s-8 2-11 5z" fill="#4b3621"/>
+                    <rect x="16" y="20" width="6.5" height="4.5" rx="1.5" fill="#1e293b"/>
+                    <rect x="25.5" y="20" width="6.5" height="4.5" rx="1.5" fill="#1e293b"/>
+                    <line x1="22.5" y1="22" x2="25.5" y2="22" stroke="#1e293b" stroke-width="1.5"/>
+                    <path d="M21 28c2 1.4 4 1.4 6 0" stroke="#9a3412" stroke-width="1.4" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="ref-leader-name">CryptoKing</div>
+                <div class="ref-leader-amount">+245.50 USDT</div>
+              </div>
+
+              <!-- Rank 2 -->
+              <div class="ref-leader-row">
+                <div class="ref-medal-img" aria-label="Rank 2"><img src="/icons/medal-2.png?v=1" alt="2" draggable="false" /></div>
+                <div class="ref-avatar" aria-hidden="true">
+                  <svg viewBox="0 0 48 48" fill="none">
+                    <rect width="48" height="48" rx="24" fill="#e0f2fe"/>
+                    <path d="M10 48c2-9 7-13 14-13s12 4 14 13H10z" fill="#e2e8f0"/>
+                    <path d="M20 35h8l-4 7-4-7z" fill="#334155"/>
+                    <circle cx="24" cy="23" r="10" fill="#fde6d0"/>
+                    <path d="M13 22c0-8 5-13 11-13 6.5 0 11 5 11 13-3-3-6-5-11-5s-7 2-11 5z" fill="#3b2f2f"/>
+                    <circle cx="20" cy="22.5" r="1.6" fill="#1e293b"/>
+                    <circle cx="28" cy="22.5" r="1.6" fill="#1e293b"/>
+                    <path d="M21.5 28c1.7 1.2 3.3 1.2 5 0" stroke="#9a3412" stroke-width="1.4" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="ref-leader-name">TraderPro</div>
+                <div class="ref-leader-amount">+123.75 USDT</div>
+              </div>
+
+              <!-- Rank 3 -->
+              <div class="ref-leader-row">
+                <div class="ref-medal-img" aria-label="Rank 3"><img src="/icons/medal-3.png?v=1" alt="3" draggable="false" /></div>
+                <div class="ref-avatar" aria-hidden="true">
+                  <svg viewBox="0 0 48 48" fill="none">
+                    <rect width="48" height="48" rx="24" fill="#bae6fd"/>
+                    <path d="M10 48c2-9 7-13 14-13s12 4 14 13H10z" fill="#0f766e"/>
+                    <path d="M19 35l5 7 5-7" fill="#ffffff"/>
+                    <circle cx="24" cy="23" r="10" fill="#fde6d0"/>
+                    <path d="M13 21c1-7.5 5.5-12 11-12 6 0 10.5 4.5 11 12-3-3-6-4.5-11-4.5s-7 1.5-11 4.5z" fill="#1e293b"/>
+                    <circle cx="20" cy="22.5" r="1.6" fill="#0284c7"/>
+                    <circle cx="28" cy="22.5" r="1.6" fill="#0284c7"/>
+                    <path d="M21.5 28c1.7 1.1 3.3 1.1 5 0" stroke="#9a3412" stroke-width="1.4" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="ref-leader-name">FuturesStar</div>
+                <div class="ref-leader-amount">+87.20 USDT</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. Pro Tip Bottom Card -->
+          <div class="ref-card ref-tip-card">
+            <span class="ref-bulb-icon" aria-hidden="true">
+              <img src="/icons/bulb.png?v=1" alt="" draggable="false" />
+            </span>
+
+            <div class="ref-tip-copy">
+              <div class="ref-tip-title">Pro Tip:</div>
+              <div class="ref-tip-desc">Refer more friends and unlock bigger rewards!</div>
+            </div>
+
+            <span class="ref-chart-icon" aria-hidden="true">
+              <img src="/icons/chart-3d.png?v=1" alt="" draggable="false" />
+            </span>
+          </div>
+
+        </section>
+      </div>
+
+      <div id="sharedShell"></div>
+      <script src="/components.js?v=1"></script>
+    </div>
+  </main>
+
+  <script defer src="/app.js?v=5"></script>
+</body>
+</html>
