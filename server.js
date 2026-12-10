@@ -21,6 +21,29 @@ const PAGE_ROUTES = {
   '/me': 'me.html'
 };
 
+const SPIN_COIN_COST = 5;
+const SPIN_USDT_COST = 0.01;
+const SPIN_SLOTS = [
+  { id: 'usdt_1', label: '1$', title: '$1.00 USDT', type: 'usdt', value: 1, weight: 4 },
+  { id: 'coins_200', label: '200 Coins', title: '200 Coins', type: 'coins', value: 200, weight: 8 },
+  { id: 'usdt_01', label: '0.1$', title: '$0.10 USDT', type: 'usdt', value: 0.1, weight: 22 },
+  { id: 'bonus_20', label: '20% Bonus', title: '20% Deposit Bonus', type: 'bonus', value: 20, weight: 12 },
+  { id: 'coins_50', label: '50 Coins', title: '50 Coins', type: 'coins', value: 50, weight: 24 },
+  { id: 'usdt_05', label: '0.5$', title: '$0.50 USDT', type: 'usdt', value: 0.5, weight: 9 },
+  { id: 'bonus_10', label: '10% Bonus', title: '10% Deposit Bonus', type: 'bonus', value: 10, weight: 13 },
+  { id: 'coins_100', label: '100 Coins', title: '100 Coins', type: 'coins', value: 100, weight: 8 }
+];
+
+function pickSpinSlotIndex() {
+  const total = SPIN_SLOTS.reduce((acc, s) => acc + s.weight, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < SPIN_SLOTS.length; i++) {
+    r -= SPIN_SLOTS[i].weight;
+    if (r <= 0) return i;
+  }
+  return 0;
+}
+
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -141,7 +164,9 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 400, { error: 'Invalid top-up amount' });
       }
       const { users, user, id } = getOrCreateUser(body.userId);
-      user.usdtBalance += amount * 1.3; // +30% bonus
+      const extraPct = Number(user.depositBonusPct || 0);
+      user.usdtBalance += amount * (1.3 + extraPct / 100); // +30% base + spin bonus
+      user.depositBonusPct = 0;
       user.updatedAt = Date.now();
       users[id] = user;
       writeUsers(users);
@@ -188,6 +213,64 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  if (url.pathname === '/api/spin' && req.method === 'POST') {
+    try {
+      const body = await readBody(req);
+      const { users, user, id } = getOrCreateUser(body.userId);
+      const today = new Date().toISOString().slice(0, 10);
+      const reqMode = body.mode === 'usdt' ? 'usdt' : (body.mode === 'coins' ? 'coins' : 'auto');
+      const hasFree = user.lastFreeSpinDate !== today;
+
+      let modeLabel = 'Draw 5 Spin';
+      let isFree = false;
+
+      if (reqMode === 'usdt') {
+        if ((user.usdtBalance || 0) + 1e-9 < SPIN_USDT_COST) {
+          return sendJson(res, 400, { error: `Need $${SPIN_USDT_COST.toFixed(2)} USDT to draw` });
+        }
+        user.usdtBalance = Math.max(0, (user.usdtBalance || 0) - SPIN_USDT_COST);
+        modeLabel = '0.01$ Draw';
+      } else if (reqMode === 'auto' && hasFree) {
+        user.lastFreeSpinDate = today;
+        isFree = true;
+        modeLabel = 'Free Spin';
+      } else {
+        if ((user.coins || 0) < SPIN_COIN_COST) {
+          return sendJson(res, 400, { error: `Need ${SPIN_COIN_COST} Coins to draw` });
+        }
+        user.coins -= SPIN_COIN_COST;
+        modeLabel = 'Draw 5 Spin';
+      }
+
+      const index = pickSpinSlotIndex();
+      const prize = SPIN_SLOTS[index];
+      if (prize.type === 'usdt') {
+        user.usdtBalance = (user.usdtBalance || 0) + prize.value;
+      } else if (prize.type === 'coins') {
+        user.coins = (user.coins || 0) + prize.value;
+      } else if (prize.type === 'bonus') {
+        user.depositBonusPct = Math.max(Number(user.depositBonusPct || 0), prize.value);
+      }
+
+      const historyItem = {
+        id: prize.id,
+        title: prize.title,
+        label: prize.label,
+        type: prize.type,
+        value: prize.value,
+        modeLabel,
+        at: Date.now()
+      };
+      user.spinHistory = [historyItem, ...(Array.isArray(user.spinHistory) ? user.spinHistory : [])].slice(0, 20);
+      user.updatedAt = Date.now();
+      users[id] = user;
+      writeUsers(users);
+      return sendJson(res, 200, { index, prize, isFree, modeLabel, historyItem, user });
+    } catch (err) {
+      return sendJson(res, 400, { error: err.message });
+    }
+  }
+
   // Page route & static file serving
   const normalizedPath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : url.pathname;
   let relPath = PAGE_ROUTES[normalizedPath] ? `/${PAGE_ROUTES[normalizedPath]}` : url.pathname;
@@ -200,7 +283,9 @@ const server = http.createServer(async (req, res) => {
 
   const ext = path.extname(filePath).toLowerCase();
   const stat = fs.statSync(filePath);
-  const cacheControl = ext === '.html' ? 'no-cache' : 'public, max-age=86400';
+  const cacheControl = (ext === '.html' || ext === '.js' || ext === '.css')
+    ? 'no-store, no-cache, must-revalidate'
+    : 'public, max-age=86400';
   res.writeHead(200, {
     'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
     'Content-Length': stat.size,

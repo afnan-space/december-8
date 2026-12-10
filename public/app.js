@@ -31,6 +31,9 @@
     usdtBalance: 0.2339,
     hourlyRate: 0.0005,
     lastGiftDate: null,
+    lastFreeSpinDate: null,
+    depositBonusPct: 0,
+    spinHistory: [],
     lastTick: Date.now()
   };
 
@@ -42,6 +45,14 @@
   const accUsdtEl = document.getElementById('accUsdt');
   const accProfitEl = document.getElementById('accProfit');
   const accUserIdEl = document.getElementById('accUserId');
+  const spinCoinsEl = document.getElementById('spinCoinsVal');
+  const spinUsdtEl = document.getElementById('spinUsdtVal');
+  const spinBonusChipEl = document.getElementById('spinBonusChip');
+  const spinBonusTextEl = document.getElementById('spinBonusText');
+  const spinStatusPillEl = document.getElementById('spinStatusPill');
+  const btnDrawCoins = document.getElementById('btnDrawCoins');
+  const btnDrawUsdt = document.getElementById('btnDrawUsdt');
+  const spinHistoryListEl = document.getElementById('spinHistoryList');
   const btnClaimDailyGift = document.getElementById('btnClaimDailyGift');
   const toastEl = document.getElementById('toast');
   const modalBackdrop = document.getElementById('modalBackdrop');
@@ -77,6 +88,83 @@
     btnClaimDailyGift.textContent = claimed ? 'Claimed Today (+5 Coins)' : 'Claim +5 Coins Today';
   }
 
+  let lastHistoryKey = null;
+
+  function getPrizeIconHtml(prize) {
+    if (prize && prize.type === 'usdt') {
+      return `<img src="/icons/usdt-coin.png?v=1" alt="USDT" draggable="false" />`;
+    }
+    if (prize && prize.type === 'coins') {
+      return `<img src="/icons/gold-coin.png?v=1" alt="Coins" draggable="false" />`;
+    }
+    return `<svg viewBox="0 0 96 96" fill="none">
+      <path d="M22 24h52l14 20-40 42L8 44l14-20z" fill="#ec1084" stroke="#fbcfe8" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M22 24l12 20 14-20 14 20 12-20" stroke="#fce7f3" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M8 44h80M34 44l14 42 14-42" stroke="#fbcfe8" stroke-width="2.5"/>
+    </svg>`;
+  }
+
+  function formatPrizeReward(prize) {
+    if (!prize) return { text: '', cls: 'coins' };
+    if (prize.type === 'usdt') {
+      return { text: `+$${prize.value} USDT`, cls: 'usdt' };
+    }
+    if (prize.type === 'coins') {
+      return { text: `+${prize.value} Coins`, cls: 'coins' };
+    }
+    return { text: `+${prize.value}% Bonus`, cls: 'bonus' };
+  }
+
+  function renderSpinHistory(force) {
+    if (!spinHistoryListEl) return;
+    const items = Array.isArray(state.spinHistory) ? state.spinHistory : [];
+    const key = items.length ? `${items.length}:${items[0].id || ''}:${items[0].at || ''}` : 'empty';
+    if (!force && key === lastHistoryKey) return;
+    lastHistoryKey = key;
+
+    if (!items.length) {
+      spinHistoryListEl.innerHTML = `<div class="spin-history-empty">No spins yet — try Draw 5 Spin or 0.01$ Draw!</div>`;
+      return;
+    }
+    spinHistoryListEl.innerHTML = items
+      .slice(0, 12)
+      .map((item) => {
+        const reward = formatPrizeReward(item);
+        const dt = item.at ? new Date(item.at) : null;
+        const timeStr = dt && !Number.isNaN(dt.getTime())
+          ? dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          : '';
+        const modeText = item.modeLabel || 'Spin Wheel';
+        const subLine = timeStr ? `${modeText} • ${timeStr}` : modeText;
+        return `<div class="spin-hist-row">
+          <div class="spin-hist-icon">${getPrizeIconHtml(item)}</div>
+          <div class="spin-hist-meta">
+            <div class="spin-hist-name">Reward • Spin Wheel</div>
+            <div class="spin-hist-sub">${subLine}</div>
+          </div>
+          <div class="spin-hist-amt ${reward.cls}">${reward.text}</div>
+        </div>`;
+      })
+      .join('');
+  }
+
+  function updateSpinUi() {
+    if (!btnDrawCoins && !btnDrawUsdt && !spinHistoryListEl) return;
+    const today = getTodayKey();
+    const hasFree = state.lastFreeSpinDate !== today && localStorage.getItem(`tradora_spin_${userId}`) !== today;
+    if (spinStatusPillEl) {
+      spinStatusPillEl.innerHTML = hasFree
+        ? '<span class="online-dot"></span>1 Free'
+        : '<span class="online-dot"></span>5 Coins';
+    }
+    if (spinBonusChipEl && spinBonusTextEl) {
+      const pct = Number(state.depositBonusPct || 0);
+      spinBonusChipEl.hidden = pct <= 0;
+      if (pct > 0) spinBonusTextEl.textContent = `+${pct}% Deposit Bonus`;
+    }
+    renderSpinHistory(false);
+  }
+
   function render() {
     const formattedProfit = '$' + state.profit.toFixed(10);
     const formattedCoins = String(Math.round(state.coins));
@@ -89,7 +177,10 @@
     if (accCoinsEl) accCoinsEl.textContent = formattedCoins;
     if (accUsdtEl) accUsdtEl.textContent = formattedUsdt;
     if (accProfitEl) accProfitEl.textContent = formattedProfit;
+    if (spinCoinsEl) spinCoinsEl.textContent = formattedCoins;
+    if (spinUsdtEl) spinUsdtEl.textContent = formattedUsdt;
     updateGiftButtonState();
+    updateSpinUi();
   }
 
   function openModal(title, html) {
@@ -119,6 +210,9 @@
       if (typeof data.coins === 'number') state.coins = data.coins;
       if (typeof data.usdtBalance === 'number') state.usdtBalance = data.usdtBalance;
       if (data.lastGiftDate) state.lastGiftDate = data.lastGiftDate;
+      if (data.lastFreeSpinDate) state.lastFreeSpinDate = data.lastFreeSpinDate;
+      if (typeof data.depositBonusPct === 'number') state.depositBonusPct = data.depositBonusPct;
+      if (Array.isArray(data.spinHistory)) state.spinHistory = data.spinHistory;
       state.lastTick = Date.now();
       render();
     } catch (_) {
@@ -187,9 +281,14 @@
 
   // Top up flow
   function openTopUpModal() {
+    const extraPct = Number(state.depositBonusPct || 0);
+    const totalPct = 30 + extraPct;
+    const bonusDesc = extraPct > 0
+      ? `Get <strong>+30%</strong> base + <strong>+${extraPct}% Spin Bonus</strong> (<strong>+${totalPct}% total</strong>) on this deposit!`
+      : `Get <strong>+30%</strong> instant bonus on every USDT deposit.`;
     openModal(
       'Top up USDT balance',
-      `<p>Get <strong>+30%</strong> instant bonus on every USDT deposit.</p>
+      `<p>${bonusDesc}</p>
        <div class="modal-field">
          <label for="topupAmount">Amount (USDT)</label>
          <input id="topupAmount" type="number" min="1" step="1" value="10" />
@@ -206,14 +305,16 @@
         showToast('Enter a valid amount');
         return;
       }
-      const bonus = amount * 0.3;
+      const bonus = amount * (totalPct / 100);
       const total = amount + bonus;
       const { ok, data } = await postAction('/api/topup', { amount });
       if (ok && data) {
         state.usdtBalance = data.usdtBalance;
         state.coins = data.coins;
+        state.depositBonusPct = Number(data.depositBonusPct || 0);
       } else {
         state.usdtBalance += total;
+        state.depositBonusPct = 0;
       }
       render();
       closeModal();
@@ -577,6 +678,514 @@
     );
     onClick('closeLeadersBtn', closeModal);
   });
+
+  // Lucky Spin Wheel (/agents page)
+  const spinWheelCanvas = document.getElementById('spinWheelCanvas');
+  const spinPointerEl = document.getElementById('spinPointer');
+  const spinBulbsEl = document.getElementById('spinBulbs');
+  const btnCenterSpin = document.getElementById('btnCenterSpin');
+
+  if (spinWheelCanvas && (btnDrawCoins || btnDrawUsdt || btnCenterSpin)) {
+    const WHEEL_SLOTS = [
+      { id: 'usdt_1',    main: '1$',   sub: 'USDT',  title: '$1.00 USDT',        type: 'usdt',  value: 1,   weight: 4,  c1: '#26d448', c2: '#059c24', icon: 'coin' },
+      { id: 'coins_200', main: '200',  sub: 'COINS', title: '200 Coins',         type: 'coins', value: 200, weight: 8,  c1: '#1d7af3', c2: '#094ec4', icon: null },
+      { id: 'usdt_01',   main: '0.1$', sub: 'USDT',  title: '$0.10 USDT',        type: 'usdt',  value: 0.1, weight: 22, c1: '#35c6f7', c2: '#0284c7', icon: 'coin' },
+      { id: 'bonus_20',  main: '20%',  sub: 'BONUS', title: '20% Deposit Bonus', type: 'bonus', value: 20,  weight: 12, c1: '#22c55e', c2: '#15803d', icon: 'gem' },
+      { id: 'coins_50',  main: '50',   sub: 'COINS', title: '50 Coins',          type: 'coins', value: 50,  weight: 24, c1: '#1d7af3', c2: '#094ec4', icon: null },
+      { id: 'usdt_05',   main: '0.5$', sub: 'USDT',  title: '$0.50 USDT',        type: 'usdt',  value: 0.5, weight: 9,  c1: '#26d448', c2: '#059c24', icon: 'coin' },
+      { id: 'bonus_10',  main: '10%',  sub: 'BONUS', title: '10% Deposit Bonus', type: 'bonus', value: 10,  weight: 13, c1: '#35c6f7', c2: '#0284c7', icon: 'gem' },
+      { id: 'coins_100', main: '100',  sub: 'COINS', title: '100 Coins',         type: 'coins', value: 100, weight: 8,  c1: '#22c55e', c2: '#15803d', icon: null }
+    ];
+
+    const ctx = spinWheelCanvas.getContext('2d');
+    const W = spinWheelCanvas.width;
+    const H = spinWheelCanvas.height;
+    const cx = W / 2;
+    const cy = H / 2;
+    const radius = W / 2 - 2;
+    const sliceAngle = (Math.PI * 2) / WHEEL_SLOTS.length;
+
+    let currentDeg = 0;
+    let isSpinning = false;
+
+    // Build 16 raised 3D golden dome rivets around the brushed-gold outer rim
+    if (spinBulbsEl) {
+      const rivetCount = 16;
+      for (let i = 0; i < rivetCount; i++) {
+        const angle = (i * 360) / rivetCount;
+        const r = document.createElement('span');
+        r.className = 'spin-rivet';
+        r.style.transform = `rotate(${angle}deg) translateY(-36.6cqw)`;
+        spinBulbsEl.appendChild(r);
+      }
+    }
+
+    function drawMiniCoin(x, y, r) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.32)';
+      ctx.shadowBlur = 5;
+      ctx.shadowOffsetY = 3;
+      const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+      g.addColorStop(0, '#fef9c3');
+      g.addColorStop(0.55, '#facc15');
+      g.addColorStop(1, '#b45309');
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#92400e';
+      ctx.stroke();
+
+      ctx.shadowColor = 'transparent';
+      ctx.fillStyle = '#92400e';
+      ctx.font = `900 ${Math.round(r * 1.15)}px Inter, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('$', x, y + 1);
+      ctx.restore();
+    }
+
+    function drawMiniGem(x, y, r) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.shadowColor = 'rgba(0,0,0,0.3)';
+      ctx.shadowBlur = 5;
+      ctx.shadowOffsetY = 3;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.65, -r * 0.65);
+      ctx.lineTo(r * 0.65, -r * 0.65);
+      ctx.lineTo(r, -r * 0.15);
+      ctx.lineTo(0, r * 0.9);
+      ctx.lineTo(-r, -r * 0.15);
+      ctx.closePath();
+      const g = ctx.createLinearGradient(-r, -r, r, r);
+      g.addColorStop(0, '#ff8ad4');
+      g.addColorStop(0.5, '#ec1084');
+      g.addColorStop(1, '#9d0759');
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#fbcfe8';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawWheel() {
+      ctx.clearRect(0, 0, W, H);
+
+      // Draw each vibrant Blue/Green wedge (index 0 centered at -90 deg / 12 o'clock)
+      for (let i = 0; i < WHEEL_SLOTS.length; i++) {
+        const slot = WHEEL_SLOTS[i];
+        const centerAngle = i * sliceAngle - Math.PI / 2;
+        const startAngle = centerAngle - sliceAngle / 2;
+        const endAngle = centerAngle + sliceAngle / 2;
+
+        const grad = ctx.createRadialGradient(cx, cy, 40, cx, cy, radius);
+        grad.addColorStop(0, slot.c1);
+        grad.addColorStop(0.62, slot.c1);
+        grad.addColorStop(1, slot.c2);
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Crisp subtle dark divider line
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(8, 47, 73, 0.38)';
+        ctx.stroke();
+
+        // Draw crisp white rounded text & optional 3D coin/gem icon
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(centerAngle + Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.32)';
+        ctx.shadowBlur = 4;
+        ctx.shadowOffsetY = 3;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = slot.main.length >= 4 ? '900 46px Inter, sans-serif' : '900 54px Inter, sans-serif';
+        ctx.fillText(slot.main, 0, -radius * 0.78);
+
+        ctx.font = '900 18px Inter, sans-serif';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+        ctx.fillText(slot.sub, 0, -radius * 0.62);
+
+        if (slot.icon === 'coin') {
+          drawMiniCoin(0, -radius * 0.46, 18);
+        } else if (slot.icon === 'gem') {
+          drawMiniGem(0, -radius * 0.46, 17);
+        }
+
+        ctx.restore();
+      }
+
+      // Soft inner bevel shadow right inside gold rim
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius - 4, 0, Math.PI * 2);
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.16)';
+      ctx.stroke();
+    }
+
+    drawWheel();
+
+    function pickLocalSlotIndex() {
+      const total = WHEEL_SLOTS.reduce((acc, s) => acc + s.weight, 0);
+      let r = Math.random() * total;
+      for (let i = 0; i < WHEEL_SLOTS.length; i++) {
+        r -= WHEEL_SLOTS[i].weight;
+        if (r <= 0) return i;
+      }
+      return 0;
+    }
+
+    const spinCelebrateEl = document.getElementById('spinCelebrate');
+    const spinFxCanvas = document.getElementById('spinFxCanvas');
+    const spinWinIconEl = document.getElementById('spinWinIcon');
+    const spinWinValueEl = document.getElementById('spinWinValue');
+    const spinWinSubEl = document.getElementById('spinWinSub');
+    let celebrateRaf = null;
+    let celebrateHideTimer = null;
+    let celebrateFadeTimer = null;
+
+    function showSpinCelebration(prize) {
+      if (!spinCelebrateEl || !spinFxCanvas) return;
+
+      clearTimeout(celebrateFadeTimer);
+      clearTimeout(celebrateHideTimer);
+      if (celebrateRaf) cancelAnimationFrame(celebrateRaf);
+
+      if (spinWinIconEl) spinWinIconEl.innerHTML = getPrizeIconHtml(prize);
+      if (spinWinValueEl) {
+        if (prize.type === 'usdt') spinWinValueEl.textContent = `+$${prize.value} USDT`;
+        else if (prize.type === 'coins') spinWinValueEl.textContent = `+${prize.value} COINS`;
+        else spinWinValueEl.textContent = `+${prize.value}% BONUS`;
+      }
+      if (spinWinSubEl) {
+        if (prize.type === 'usdt') spinWinSubEl.textContent = 'Credited to your USDT balance!';
+        else if (prize.type === 'coins') spinWinSubEl.textContent = 'Added to your Coins wallet!';
+        else spinWinSubEl.textContent = 'Active on your next USDT Top up!';
+      }
+
+      spinCelebrateEl.hidden = false;
+      // Trigger entrance animation cleanly
+      spinCelebrateEl.classList.remove('show');
+      void spinCelebrateEl.offsetWidth;
+      spinCelebrateEl.classList.add('show');
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = spinCelebrateEl.clientWidth || 476;
+      const ch = spinCelebrateEl.clientHeight || 950;
+      spinFxCanvas.width = cw * dpr;
+      spinFxCanvas.height = ch * dpr;
+      const fctx = spinFxCanvas.getContext('2d');
+      fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const colors = ['#fde047', '#ff3ea5', '#22c55e', '#38bdf8', '#fb923c', '#ffffff', '#c084fc'];
+      const sparks = [];
+      const confetti = [];
+      const rings = [];
+
+      function spawnFirework(x, y, count) {
+        rings.push({ x, y, r: 8, maxR: 75 + Math.random() * 45, alpha: 0.95, color: colors[Math.floor(Math.random() * colors.length)] });
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+          const spd = 2.4 + Math.random() * 6.2;
+          sparks.push({
+            x,
+            y,
+            px: x,
+            py: y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 1,
+            decay: 0.015 + Math.random() * 0.014,
+            size: 2 + Math.random() * 2.8,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+      }
+
+      function spawnConfettiBurst(x, y, count) {
+        for (let i = 0; i < count; i++) {
+          const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.6;
+          const spd = 3.5 + Math.random() * 7.5;
+          confetti.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1.5,
+            w: 6 + Math.random() * 6,
+            h: 4 + Math.random() * 4,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.24,
+            life: 1,
+            decay: 0.007 + Math.random() * 0.005,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+      }
+
+      // Immediate center explosion + jarjari confetti shower
+      spawnFirework(cw * 0.5, ch * 0.44, 52);
+      spawnConfettiBurst(cw * 0.5, ch * 0.46, 55);
+      spawnConfettiBurst(cw * 0.25, ch * 0.14, 28);
+      spawnConfettiBurst(cw * 0.75, ch * 0.14, 28);
+
+      const startFx = performance.now();
+      const burstSchedule = [
+        { at: 240, x: cw * 0.22, y: ch * 0.26, count: 42, done: false },
+        { at: 480, x: cw * 0.78, y: ch * 0.24, count: 42, done: false },
+        { at: 850, x: cw * 0.24, y: ch * 0.68, count: 38, done: false },
+        { at: 1120, x: cw * 0.76, y: ch * 0.66, count: 38, done: false },
+        { at: 1500, x: cw * 0.5, y: ch * 0.34, count: 48, done: false }
+      ];
+
+      function fxLoop(now) {
+        const elapsed = now - startFx;
+        fctx.clearRect(0, 0, cw, ch);
+
+        for (const b of burstSchedule) {
+          if (!b.done && elapsed >= b.at) {
+            b.done = true;
+            spawnFirework(b.x, b.y, b.count);
+          }
+        }
+
+        // Expanding firework shockwave rings
+        for (let i = rings.length - 1; i >= 0; i--) {
+          const rg = rings[i];
+          rg.r += (rg.maxR - rg.r) * 0.14;
+          rg.alpha -= 0.032;
+          if (rg.alpha <= 0) {
+            rings.splice(i, 1);
+            continue;
+          }
+          fctx.save();
+          fctx.globalAlpha = rg.alpha;
+          fctx.strokeStyle = rg.color;
+          fctx.lineWidth = 2.5;
+          fctx.beginPath();
+          fctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+          fctx.stroke();
+          fctx.restore();
+        }
+
+        // Firework spark trails
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.px = s.x;
+          s.py = s.y;
+          s.vx *= 0.965;
+          s.vy = s.vy * 0.965 + 0.11;
+          s.x += s.vx;
+          s.y += s.vy;
+          s.life -= s.decay;
+          if (s.life <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          fctx.save();
+          fctx.globalAlpha = s.life;
+          fctx.strokeStyle = s.color;
+          fctx.lineWidth = s.size;
+          fctx.lineCap = 'round';
+          fctx.shadowColor = s.color;
+          fctx.shadowBlur = 8;
+          fctx.beginPath();
+          fctx.moveTo(s.px, s.py);
+          fctx.lineTo(s.x, s.y);
+          fctx.stroke();
+          fctx.restore();
+        }
+
+        // Tumbling jarjari confetti ribbons
+        for (let i = confetti.length - 1; i >= 0; i--) {
+          const c = confetti[i];
+          c.vx *= 0.985;
+          c.vy += 0.14;
+          c.x += c.vx;
+          c.y += c.vy;
+          c.rot += c.vrot;
+          c.life -= c.decay;
+          if (c.life <= 0 || c.y > ch + 20) {
+            confetti.splice(i, 1);
+            continue;
+          }
+          fctx.save();
+          fctx.globalAlpha = Math.min(1, c.life * 1.4);
+          fctx.translate(c.x, c.y);
+          fctx.rotate(c.rot);
+          fctx.fillStyle = c.color;
+          fctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+          fctx.restore();
+        }
+
+        if (elapsed < 3050 && !spinCelebrateEl.hidden) {
+          celebrateRaf = requestAnimationFrame(fxLoop);
+        }
+      }
+
+      celebrateRaf = requestAnimationFrame(fxLoop);
+
+      // Fade out and auto-close after 3 seconds
+      celebrateFadeTimer = setTimeout(() => {
+        spinCelebrateEl.classList.remove('show');
+      }, 2700);
+      celebrateHideTimer = setTimeout(() => {
+        spinCelebrateEl.hidden = true;
+        if (celebrateRaf) cancelAnimationFrame(celebrateRaf);
+      }, 3000);
+    }
+
+    function setSpinButtonsDisabled(disabled) {
+      if (btnDrawCoins) btnDrawCoins.disabled = disabled;
+      if (btnDrawUsdt) btnDrawUsdt.disabled = disabled;
+      if (btnCenterSpin) btnCenterSpin.disabled = disabled;
+    }
+
+    async function triggerSpin(mode = 'coins') {
+      if (isSpinning) return;
+
+      const today = getTodayKey();
+      const isFreeLocal = state.lastFreeSpinDate !== today && localStorage.getItem(`tradora_spin_${userId}`) !== today;
+      const effectiveMode = mode === 'auto' ? (isFreeLocal ? 'auto' : 'coins') : mode;
+
+      if (effectiveMode === 'usdt') {
+        if (state.usdtBalance + 1e-9 < 0.01) {
+          showToast('Need $0.01 USDT for 0.01$ Draw!');
+          return;
+        }
+      } else if (effectiveMode === 'coins' || !isFreeLocal) {
+        if (state.coins < 5) {
+          showToast('Need 5 Coins for Draw 5 Spin!');
+          return;
+        }
+      }
+
+      isSpinning = true;
+      setSpinButtonsDisabled(true);
+
+      let targetIndex = pickLocalSlotIndex();
+      let serverUser = null;
+      let serverPrize = WHEEL_SLOTS[targetIndex];
+      let usedServer = false;
+      let modeLabel = effectiveMode === 'usdt' ? '0.01$ Draw' : (effectiveMode === 'auto' && isFreeLocal ? 'Free Spin' : 'Draw 5 Spin');
+
+      const { ok, data } = await postAction('/api/spin', { mode: effectiveMode });
+      if (ok && data && typeof data.index === 'number') {
+        usedServer = true;
+        targetIndex = data.index;
+        serverPrize = data.prize || WHEEL_SLOTS[targetIndex];
+        serverUser = data.user || null;
+        if (data.modeLabel) modeLabel = data.modeLabel;
+      } else if (data && data.error) {
+        isSpinning = false;
+        setSpinButtonsDisabled(false);
+        updateSpinUi();
+        showToast(data.error);
+        return;
+      } else {
+        if (effectiveMode === 'usdt') {
+          state.usdtBalance = Math.max(0, state.usdtBalance - 0.01);
+        } else if (effectiveMode === 'auto' && isFreeLocal) {
+          state.lastFreeSpinDate = today;
+          localStorage.setItem(`tradora_spin_${userId}`, today);
+        } else {
+          state.coins = Math.max(0, state.coins - 5);
+        }
+        render();
+      }
+
+      const startDeg = currentDeg;
+      const desiredMod = (360 - targetIndex * 45 + 360) % 360;
+      const currentMod = ((startDeg % 360) + 360) % 360;
+      const jitter = (Math.random() - 0.5) * 22;
+      const deltaToTarget = (desiredMod - currentMod + 360) % 360;
+      const extraSpins = 360 * 7;
+      const totalDelta = extraSpins + deltaToTarget + jitter;
+      const endDeg = startDeg + totalDelta;
+
+      const duration = 4800;
+      const startTime = performance.now();
+      let lastPegStep = Math.floor((startDeg + 22.5) / 45);
+      let pointerTimer = null;
+
+      function frame(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - t, 4.5);
+        currentDeg = startDeg + totalDelta * eased;
+        spinWheelCanvas.style.transform = `rotate(${currentDeg}deg)`;
+
+        const pegStep = Math.floor((currentDeg + 22.5) / 45);
+        if (pegStep > lastPegStep && spinPointerEl) {
+          lastPegStep = pegStep;
+          const kick = t < 0.7 ? -26 : -14;
+          spinPointerEl.style.transition = 'transform 45ms ease-out';
+          spinPointerEl.style.transform = `translateX(-50%) rotate(${kick}deg)`;
+          clearTimeout(pointerTimer);
+          pointerTimer = setTimeout(() => {
+            spinPointerEl.style.transition = 'transform 130ms cubic-bezier(0.22, 1.4, 0.36, 1)';
+            spinPointerEl.style.transform = 'translateX(-50%) rotate(0deg)';
+          }, 50);
+        }
+
+        if (t < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          currentDeg = endDeg;
+          isSpinning = false;
+          setSpinButtonsDisabled(false);
+
+          if (usedServer && serverUser) {
+            state.coins = serverUser.coins;
+            state.usdtBalance = serverUser.usdtBalance;
+            state.lastFreeSpinDate = serverUser.lastFreeSpinDate || today;
+            state.depositBonusPct = Number(serverUser.depositBonusPct || 0);
+            if (Array.isArray(serverUser.spinHistory)) {
+              state.spinHistory = serverUser.spinHistory;
+            }
+            localStorage.setItem(`tradora_spin_${userId}`, state.lastFreeSpinDate);
+          } else {
+            if (serverPrize.type === 'usdt') state.usdtBalance += serverPrize.value;
+            else if (serverPrize.type === 'coins') state.coins += serverPrize.value;
+            else if (serverPrize.type === 'bonus') {
+              state.depositBonusPct = Math.max(state.depositBonusPct || 0, serverPrize.value);
+            }
+            state.spinHistory = [
+              {
+                id: `spin_${Date.now()}`,
+                title: serverPrize.title,
+                label: serverPrize.main,
+                type: serverPrize.type,
+                value: serverPrize.value,
+                modeLabel,
+                at: new Date().toISOString()
+              },
+              ...(state.spinHistory || [])
+            ].slice(0, 20);
+          }
+
+          renderSpinHistory(true);
+          render();
+          showSpinCelebration(serverPrize);
+        }
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    if (btnDrawCoins) btnDrawCoins.addEventListener('click', () => triggerSpin('coins'));
+    if (btnDrawUsdt) btnDrawUsdt.addEventListener('click', () => triggerSpin('usdt'));
+    if (btnCenterSpin) btnCenterSpin.addEventListener('click', () => triggerSpin('auto'));
+  }
 
   // Daily Gift claim on Gifts page
   if (btnClaimDailyGift) {

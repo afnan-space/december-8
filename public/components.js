@@ -100,13 +100,22 @@
     const container = document.getElementById('navLottieWheel');
     if (!container || !window.lottie || container.dataset.lottieInit) return;
     container.dataset.lottieInit = '1';
-    window.lottie.loadAnimation({
+    const isSpinPage = activeItem.path === '/agents';
+    const anim = window.lottie.loadAnimation({
       container,
       renderer: 'svg',
-      loop: true,
-      autoplay: true,
-      path: '/animations/agent-spin.json?v=1'
+      loop: !isSpinPage,
+      autoplay: !isSpinPage,
+      path: '/animations/agent-spin.json?v=2'
     });
+    if (isSpinPage) {
+      anim.addEventListener('DOMLoaded', () => {
+        anim.goToAndStop(0, true);
+      });
+    } else {
+      anim.setSpeed(0.75);
+    }
+    window.__navLottieAnim = anim;
   }
 
   if (window.lottie) {

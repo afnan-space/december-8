@@ -4,81 +4,185 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#ffe000" />
-  <title>TRADORA — AI Trading Agents</title>
+  <title>TRADORA — Lucky Spin</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23fde000'/%3E%3Cpath d='M28 12L8 32l20 20v-10L18 32l10-10zm8 0l20 20-20 20V42l10-10-10-10z' fill='%231c1917'/%3E%3C/svg%3E" />
   <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/style.css?v=20" />
+  <link rel="preload" as="image" href="/icons/usdt-coin.png?v=1" />
+  <link rel="preload" as="image" href="/icons/gold-coin.png?v=1" />
+  <link rel="stylesheet" href="/style.css?v=28" />
 </head>
 <body>
   <main class="viewport">
     <div class="app-canvas" id="appCanvas">
       <div class="pages-viewport" id="pagesViewport">
-        <section class="page-panel subpage active" id="page-agents" data-page="agents">
-          <div class="lego-header-card">
-            <div class="lego-header-left">
-              <div class="mini-emblem" aria-hidden="true">
-                <svg viewBox="0 0 100 72" fill="#1c1917"><path d="M44 8L12 36L44 64L44 50L28 36L44 22Z"/><path d="M46 26L35 36L46 46Z"/><path d="M56 8L88 36L56 64L56 50L72 36L56 22Z"/><path d="M54 26L65 36L54 46Z"/></svg>
-              </div>
-              <div>
-                <h1 class="subpage-title">AI Trading Agents</h1>
-                <p class="subpage-subtitle">Automated 24/7 USDT yield bots</p>
-              </div>
-            </div>
-            <span class="online-pill"><span class="online-dot"></span>Running</span>
+        <section class="page-panel subpage spin-page spin-page-clean active" id="page-agents" data-page="agents">
+
+          <!-- Stage Sunburst & Velvet Curtains (2 sides framing the wheel) -->
+          <div class="spin-stage-backdrop" aria-hidden="true">
+            <div class="spin-sunburst"></div>
+
+            <!-- Left Velvet Curtain -->
+            <svg class="spin-curtain curtain-left" viewBox="0 0 180 620" preserveAspectRatio="none" fill="none">
+              <defs>
+                <linearGradient id="curtBase" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#6b0f1a"/>
+                  <stop offset="38%" stop-color="#b91c1c"/>
+                  <stop offset="68%" stop-color="#dc2626"/>
+                  <stop offset="100%" stop-color="#881322"/>
+                </linearGradient>
+                <linearGradient id="curtFold1" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#7f1d1d" stop-opacity="0.85"/>
+                  <stop offset="50%" stop-color="#ef4444" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#7f1d1d" stop-opacity="0.9"/>
+                </linearGradient>
+                <linearGradient id="curtGold" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fef08a"/>
+                  <stop offset="50%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#b45309"/>
+                </linearGradient>
+                <filter id="curtShadow" x="-10%" y="-5%" width="140%" height="115%">
+                  <feDropShadow dx="4" dy="6" stdDeviation="6" flood-color="#5c2800" flood-opacity="0.34"/>
+                </filter>
+              </defs>
+              <g filter="url(#curtShadow)">
+                <!-- Main sweeping drape silhouette -->
+                <path d="M0 0 H154 C146 95 112 185 48 270 C30 294 26 306 42 332 C76 388 86 485 52 620 H0 Z" fill="url(#curtBase)"/>
+                <!-- Soft vertical velvet pleat highlights -->
+                <path d="M0 0 H52 C46 110 34 210 18 282 C26 360 32 480 22 620 H0 Z" fill="url(#curtFold1)"/>
+                <path d="M62 0 H108 C98 98 76 188 30 272 C50 355 58 475 36 620 H18 C32 485 28 365 18 282 C44 195 56 100 62 0 Z" fill="#ef4444" opacity="0.28"/>
+                <path d="M112 0 H148 C138 92 106 182 44 268 C32 288 34 302 46 322 C74 378 80 478 48 620 H34 C60 482 54 385 26 324 C16 304 18 286 30 266 C88 182 110 92 112 0 Z" fill="#7f1d1d" opacity="0.45"/>
+                <!-- Gold embroidered inner edge trim -->
+                <path d="M153 0 C145 95 111 185 47 270 C29 294 25 306 41 332 C75 388 85 485 51 620" stroke="url(#curtGold)" stroke-width="5.5" stroke-linecap="round"/>
+                <!-- Gold tie-back band & tassel at waist -->
+                <path d="M0 288 C18 294 34 294 48 280 C52 276 56 286 50 294 C36 308 18 308 0 302 Z" fill="url(#curtGold)" stroke="#92400e" stroke-width="1.5"/>
+                <circle cx="48" cy="291" r="7" fill="url(#curtGold)" stroke="#92400e" stroke-width="1.5"/>
+                <path d="M44 297 L38 330 H58 L52 297 Z" fill="url(#curtGold)" stroke="#92400e" stroke-width="1.4"/>
+              </g>
+            </svg>
+
+            <!-- Right Velvet Curtain (mirrored) -->
+            <svg class="spin-curtain curtain-right" viewBox="0 0 180 620" preserveAspectRatio="none" fill="none">
+              <g filter="url(#curtShadow)">
+                <path d="M0 0 H154 C146 95 112 185 48 270 C30 294 26 306 42 332 C76 388 86 485 52 620 H0 Z" fill="url(#curtBase)"/>
+                <path d="M0 0 H52 C46 110 34 210 18 282 C26 360 32 480 22 620 H0 Z" fill="url(#curtFold1)"/>
+                <path d="M62 0 H108 C98 98 76 188 30 272 C50 355 58 475 36 620 H18 C32 485 28 365 18 282 C44 195 56 100 62 0 Z" fill="#ef4444" opacity="0.28"/>
+                <path d="M112 0 H148 C138 92 106 182 44 268 C32 288 34 302 46 322 C74 378 80 478 48 620 H34 C60 482 54 385 26 324 C16 304 18 286 30 266 C88 182 110 92 112 0 Z" fill="#7f1d1d" opacity="0.45"/>
+                <path d="M153 0 C145 95 111 185 47 270 C29 294 25 306 41 332 C75 388 85 485 51 620" stroke="url(#curtGold)" stroke-width="5.5" stroke-linecap="round"/>
+                <path d="M0 288 C18 294 34 294 48 280 C52 276 56 286 50 294 C36 308 18 308 0 302 Z" fill="url(#curtGold)" stroke="#92400e" stroke-width="1.5"/>
+                <circle cx="48" cy="291" r="7" fill="url(#curtGold)" stroke="#92400e" stroke-width="1.5"/>
+                <path d="M44 297 L38 330 H58 L52 297 Z" fill="url(#curtGold)" stroke="#92400e" stroke-width="1.4"/>
+              </g>
+            </svg>
+
+            <!-- Top Scalloped Stage Valance -->
+            <svg class="spin-valance" viewBox="0 0 476 48" preserveAspectRatio="none" fill="none">
+              <path d="M0 0 H476 V18 C436 38 396 38 357 18 C318 38 278 38 238 18 C198 38 158 38 119 18 C80 38 40 38 0 18 Z" fill="#991b1b"/>
+              <path d="M0 15 C40 35 80 35 119 15 C158 35 198 35 238 15 C278 35 318 35 357 15 C396 35 436 35 476 15" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+            </svg>
           </div>
 
-          <div class="lego-card lego-card-green">
-            <div class="card-top-row">
-              <div>
-                <div class="card-kicker-light">Unclaimed Bot Profit</div>
-                <div class="card-big-light" id="agentProfit">$0.7734259480</div>
-              </div>
-              <div class="badge-chip-light">0.02%/day</div>
-            </div>
-            <p class="card-desc-light">Your free <strong>TRADORA Starter AI</strong> is mining profit continuously at <strong>$0.0005/hr</strong>.</p>
-            <div class="btn-row-2">
-              <button class="lego-btn lego-btn-lime" id="btnAgentClaim" type="button">Claim Profit</button>
-              <button class="lego-btn lego-btn-white" id="btnAgentBoost" type="button">Boost +30%</button>
+          <!-- Floating Balance & Status Pills (No Boxes) -->
+          <div class="spin-top-strip">
+            <span class="online-pill" id="spinStatusPill"><span class="online-dot"></span>1 Free</span>
+            <div class="spin-wallet-pill">
+              <span>Coins: <strong id="spinCoinsVal">60</strong></span>
+              <span class="spin-pill-sep">•</span>
+              <span>USDT: <strong id="spinUsdtVal">$0.2339</strong></span>
             </div>
           </div>
 
-          <div class="lego-card">
-            <div class="section-head">Available Trading Bots</div>
-            <div class="list-stack">
-              <div class="bot-tier active-tier">
-                <div class="bot-tier-info">
-                  <div class="list-name">Starter AI Bot <span class="tag-green">ACTIVE</span></div>
-                  <div class="list-sub">Free • 0.02% daily yield • Auto-compounding</div>
-                </div>
-                <div class="bot-rate">$0.01/day</div>
-              </div>
-              <div class="bot-tier">
-                <div class="bot-tier-info">
-                  <div class="list-name">Pro Scalper AI</div>
-                  <div class="list-sub">Requires $25+ USDT • Fast arbitrage pairs</div>
-                </div>
-                <button class="lego-btn-sm lego-btn-green js-open-topup" type="button">Unlock</button>
-              </div>
-              <div class="bot-tier">
-                <div class="bot-tier-info">
-                  <div class="list-name">Whale Grid AI</div>
-                  <div class="list-sub">Requires $100+ USDT • Multi-exchange signals</div>
-                </div>
-                <button class="lego-btn-sm lego-btn-yellow js-open-topup" type="button">Unlock</button>
+          <!-- Floating 3D Wheel Directly on Yellow Background (No Box Container) -->
+          <div class="spin-wheel-wrap spin-wheel-solo">
+            <!-- Top Pink-in-Gold Triangle Pointer -->
+            <div class="spin-pointer spin-pointer-pink" id="spinPointer" aria-hidden="true">
+              <svg viewBox="0 0 64 72" fill="none">
+                <defs>
+                  <linearGradient id="ptrGoldRim" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#fff6a9"/>
+                    <stop offset="50%" stop-color="#f7c844"/>
+                    <stop offset="100%" stop-color="#b45309"/>
+                  </linearGradient>
+                  <linearGradient id="ptrPink" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ff66be"/>
+                    <stop offset="55%" stop-color="#ec1084"/>
+                    <stop offset="100%" stop-color="#be185d"/>
+                  </linearGradient>
+                  <filter id="ptrDrop" x="-25%" y="-15%" width="150%" height="150%">
+                    <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#5c2800" flood-opacity="0.4"/>
+                  </filter>
+                </defs>
+                <g filter="url(#ptrDrop)">
+                  <path d="M10 14C7.5 8.5 11.4 3 17.5 3h29c6.1 0 10 5.5 7.5 11L36.5 64c-2 4.5-7 4.5-9 0L10 14Z" fill="url(#ptrGoldRim)" stroke="#9a5409" stroke-width="1.8"/>
+                  <path d="M17.5 12h29L32 54 17.5 12Z" fill="url(#ptrPink)"/>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Brushed Gold Outer Rim + 16 Gold Dome Rivets -->
+            <div class="spin-gold-rim" id="spinOuterRim">
+              <div class="spin-rivets" id="spinBulbs" aria-hidden="true"></div>
+              <div class="spin-canvas-ring spin-canvas-ring-clean">
+                <canvas id="spinWheelCanvas" width="760" height="760" aria-label="Prize Spin Wheel"></canvas>
               </div>
             </div>
+
+            <!-- Center Clickable Pink & Gold SPIN Hub -->
+            <button class="spin-hub-btn" id="btnCenterSpin" type="button" aria-label="Spin the wheel">
+              <span class="spin-hub-spike" aria-hidden="true"></span>
+              <span class="spin-hub-dome">
+                <span class="spin-hub-text">SPIN</span>
+              </span>
+            </button>
           </div>
+
+          <!-- Two Draw Buttons + Spin History Underneath -->
+          <div class="spin-bottom-controls">
+            <div class="spin-draw-row">
+              <button class="spin-draw-btn spin-draw-coins" id="btnDrawCoins" type="button">
+                <img class="spin-draw-icon" src="/icons/gold-coin.png?v=1" alt="" draggable="false" />
+                <span>Draw 5 Spin</span>
+              </button>
+              <button class="spin-draw-btn spin-draw-usdt" id="btnDrawUsdt" type="button">
+                <img class="spin-draw-icon" src="/icons/usdt-coin.png?v=1" alt="" draggable="false" />
+                <span>0.01$ Draw</span>
+              </button>
+            </div>
+
+            <div class="spin-history-head">
+              <span class="spin-history-title">History</span>
+              <div class="spin-bonus-float" id="spinBonusChip" hidden>
+                <span id="spinBonusText">+20% Deposit Bonus</span>
+              </div>
+            </div>
+
+            <div class="spin-history-list" id="spinHistoryList">
+              <div class="spin-history-empty">No spins yet — try Draw 5 Spin or 0.01$ Draw!</div>
+            </div>
+          </div>
+
         </section>
       </div>
 
       <div id="sharedShell"></div>
-      <script src="/components.js?v=2"></script>
+      <script src="/components.js?v=3"></script>
+
+      <!-- Full-screen Fireworks & Floating Reward Overlay (No Box, Auto-hides in 3s) -->
+      <div class="spin-celebrate" id="spinCelebrate" hidden aria-live="polite">
+        <canvas class="spin-fx-canvas" id="spinFxCanvas"></canvas>
+        <div class="spin-win-center" id="spinWinCenter">
+          <div class="spin-win-burst" aria-hidden="true"></div>
+          <div class="spin-win-icon" id="spinWinIcon" aria-hidden="true"></div>
+          <div class="spin-win-kicker">YOU WON!</div>
+          <div class="spin-win-value" id="spinWinValue">+$1.00 USDT</div>
+          <div class="spin-win-sub" id="spinWinSub">Credited to your balance</div>
+        </div>
+      </div>
     </div>
   </main>
 
-  <script defer src="/app.js?v=4"></script>
+  <script defer src="/app.js?v=11"></script>
 </body>
 </html>
